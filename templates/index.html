@@ -16,7 +16,7 @@
 </section>
 <section class="stats-grid">
   <article class="stat-card"><div class="stat-icon mint">✓</div><span>COMPLETED TODAY</span><strong>{{ completed }}<small> / {{ planned }}</small></strong><div class="stat-foot">{{ 'All planned activities done' if planned and completed == planned else 'Every action counts' }}</div></article>
-  <article class="stat-card"><div class="stat-icon lime">◌</div><span>DAILY PERFORMANCE</span><strong>{{ score }}<small>%</small></strong><div class="mini-progress"><span style="width:{{ score }}%"></span></div><div class="stat-foot">Based on today's scheduled activities</div></article>
+  <a class="stat-card" href="/progress?date={{ selected_date }}"><div class="stat-icon lime">◒</div><span>DAILY PROGRESS</span><strong>Explore ↗</strong><div class="stat-foot">Six paths, reflections and meetups</div></a>
   <article class="stat-card"><div class="stat-icon amber">◷</div><span>ACTIVE EXPERIMENTS</span><strong>{{ experiments|length }}<small> running</small></strong><a class="stat-link" href="{{ url_for('lab') }}">Open Habit Lab ↗</a></article>
 </section>
 <section class="panel free-time-panel">

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Daily progress · PRESENT{% endblock %}
+{% block breadcrumb %}DAILY PROGRESS{% endblock %}
+{% macro token(action,id='') %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="id" value="{{ id }}">
+{% endmacro %}
+{% block content %}
+<style>
+.grow{color:#183d32;line-height:1.52;overflow-wrap:anywhere}
+.grow .box{padding:clamp(18px,3vw,32px);border-radius:24px;background:#fffefa;border:1px solid #dfe7df;margin-bottom:16px}
+.grow .banner{background:radial-gradient(ellipse at 93% 120%,#497963,transparent 55%),#133b32;color:white}
+.grow h1,.grow h2,.grow p{margin:0 0 12px;color:inherit}
+.grow h1{font:normal clamp(34px,5vw,58px) Georgia}
+.grow h2{font:normal 29px Georgia}
+.grow small{letter-spacing:1.5px;font-weight:700;font-size:11px}
+.grow .line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.grow button,.grow input,.grow textarea{font:inherit;border:1px solid #cfddd4;background:#fafbf6;color:#163d32;padding:10px 14px;border-radius:14px;max-width:100%;min-width:0}
+.grow button{background:#174937;color:white;cursor:pointer;font-weight:600;border:0}
+.grow .banner button,.grow .checked{background:#d6efa0;color:#143f34}
+.grow progress{width:100%;height:15px;accent-color:#a7d559;display:block;margin:12px 0}
+.grow .paths{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0}
+.grow .paths a{display:grid;gap:8px;padding:15px 10px;border-radius:16px;color:inherit;background:#e5eee7;text-decoration:none}
+.grow .paths a[aria-current]{background:#d6efa0;box-shadow:inset 0 0 0 2px #24593d}
+.grow .cols{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.grow .rowg{border-top:1px solid #dee6df;padding:15px 0}
+.grow .task{display:flex;align-items:center;gap:14px}
+.grow .task button{width:42px;height:42px;flex:none;padding:0}
+.grow textarea,.grow .stack input:not([type=hidden]){display:block;width:100%;margin:8px 0 14px}
+.grow .reflect{background:#f8eddf}
+.grow .message{white-space:pre-wrap}
+@media(max-width:1150px){.grow .paths{grid-template-columns:repeat(3,1fr)}.grow .cols{grid-template-columns:1fr}}
+@media(max-width:560px){.grow .paths{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="grow">
+<section class="box banner">
+<div class="line"><small>DAILY PROGRESS / {{ timezone_name }}</small>
+<form class="line"><input type="hidden" name="path" value="{{ path }}"><input type="date" aria-label="Progress date" name="date" value="{{ date }}" required><button>View day</button></form></div>
+<h1>One step at a time.</h1>
+<div class="line"><b>{{ completed }} of {{ planned }} scheduled activities</b><b>{{ score }}%</b></div>
+<progress aria-label="Scheduled activities" max="100" value="{{ score }}"></progress>
+<a style="color:#d6efa0" href="/?date={{ date }}">Manage your schedule ↗</a>
+</section>
+<small>CHOOSE A PATH · OPTIONAL PRACTICES ARE TRACKED SEPARATELY</small>
+<nav class="paths">{% for name in paths %}
+<a href="?date={{ date }}&path={{ name }}#practice" {% if path==name %}aria-current="page"{% endif %}>
+<small>0{{ loop.index }} / {{ done[name]|length }} of {{ paths[name][1]|length }}</small><b>{{ name }}</b></a>
+{% endfor %}</nav>
+<div class="cols">
+<section class="box" id="practice">
+<small>{{ date }} · PERSONAL PRACTICE</small><h2>{{ path }}</h2>
+<progress aria-label="{{ path }} practices" max="{{ items|length }}" value="{{ done[path]|length }}"></progress>
+{% for item in items %}
+{% set checked = item.step in done[path] %}
+{% set title, detail = item.practice.split(' · ') %}
+<form class="rowg task" method="post">{{ token('undo' if checked else 'check') }}
+<input type="hidden" name="step" value="{{ item.step }}">
+<button aria-label="{{ 'Undo' if checked else 'Complete' }} {{ title }}" class="{{ 'checked' if checked }}">{{ '✓' if checked else loop.index }}</button>
+<div><b>{{ title }}</b><br>{{ detail }}</div></form>
+{% endfor %}
+</section>
+<div>
+<section class="box reflect">
+<small>PRIVATE REFLECTION · ONLY YOU IN THE APP</small>
+<h2>A moment to pause</h2>
+<form method="post">{{ token('note') }}<label>{{ paths[path][0] }}
+<textarea name="note" maxlength="1000" rows="5" placeholder="Write whatever comes to mind…">{{ note.note if note else '' }}</textarea></label>
+<button>Save reflection</button> {% if note %}Clear and save to delete.{% endif %}</form>
+</section>
+<section class="box" id="coach">
+<small>PERSONAL SUPPORT</small><h2>Ask Lalit</h2>
+<p>Fitness questions go directly to Lalit. This is personal guidance, not clinical therapy or urgent care.</p>
+{% if path!='Fitness' %}<a href="?path=Fitness&date={{ date }}#coach">Open fitness inbox ↗</a>
+{% else %}
+{% if staff %}<b>Owner inbox · All fitness questions</b>
+{% elif enabled %}<form method="post">{{ token('ask') }}<label>What would you like help with?<textarea required name="question" maxlength="1000"></textarea></label><button>Send privately</button></form>
+{% else %}<p>Questions are closed until the owner account is connected.</p>{% endif %}
+{% for q in questions %}<div class="rowg"><small>{{ q.asked|replace('T',' ') }} {% if staff %}· MEMBER #{{ q.uid }}{% endif %}</small>
+<p class="message">{{ q.question }}</p><b>Lalit</b><p class="message">{{ q.answer or 'Awaiting a reply' }}</p>
+{% if staff %}<form method="post">{{ token('answer',q.id) }}<label>Your reply<textarea required name="answer" maxlength="1000">{{ q.answer or '' }}</textarea></label><button>Save reply</button></form>{% endif %}</div>{% endfor %}
+{% endif %}
+</section>
+</div></div>
+<section class="box" id="meet"><small>COMMUNITY · ALL PATHS · {{ timezone_name }}</small><h2>Upcoming meetups</h2>
+<p>All signed-in members can see event details and attendance counts. Guest names stay hidden.</p>
+{% if staff %}<details><summary>Host a {{ path }} meetup</summary>
+<form class="stack" method="post">{{ token('host') }}
+<label>Event title<input required name="title" maxlength="90"></label>
+<label>Start time<input type="datetime-local" required name="starts" min="{{ stamp }}"></label>
+<label>Public venue or online meeting details<input required name="venue" maxlength="160"></label><button>Publish meetup</button></form></details>{% endif %}
+{% for e in events %}<div class="line rowg"><div><small>{{ e.path|upper }} · {{ e.starts|replace('T',' ') }}</small><br><b>{{ e.title }}</b><br>{{ e.venue }} · {{ e.attending }} attending</div>
+<form method="post">{{ token('leave' if e.joined else 'join',e.id) }}<button>{{ 'Leave meetup' if e.joined else 'Join meetup' }}</button></form>
+{% if staff %}<details><summary>Cancel event</summary><form method="post">{{ token('cancel',e.id) }}<button>Confirm cancellation</button></form></details>{% endif %}</div>
+{% else %}<p>No meetups scheduled yet.</p>{% endfor %}
+</section></div>
+{% endblock %}

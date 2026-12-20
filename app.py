@@ -1175,6 +1175,9 @@ def delete_music_playlist(playlist_id):
 def health():
     return jsonify({"ok": True, "app": "WILD WITHIN"})
 
+from growth import install_growth
+install_growth(app, connect, current_user_id, get_day, dashboard_data, now_local)
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
     app.run(host="0.0.0.0", port=port, debug=False)

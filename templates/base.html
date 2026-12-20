@@ -16,6 +16,7 @@
     <div class="side-label">YOUR JOURNEY</div>
     <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}"><span>◎</span> My profile</a>
     <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span>◫</span> Overview</a>
+    <a class="nav-link {% if request.endpoint == 'growth' %}active{% endif %}" href="/progress"><span>◒</span> Daily progress</a>
     <a class="nav-link {% if request.endpoint == 'lab' %}active{% endif %}" href="{{ url_for('lab') }}"><span>✳</span> Habit Lab <i>NEW</i></a>
     <a class="nav-link {% if request.endpoint in ['feed', 'create_post', 'edit_post'] %}active{% endif %}" href="{{ url_for('feed') }}"><span>◉</span> Live memories</a>
     <a class="nav-link {% if request.endpoint == "wellness" %}active{% endif %}" href="{{ url_for("wellness") }}"><span>♡</span> Health & nutrition</a>
